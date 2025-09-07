@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoEditPro - Gerador Automático de Edits</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --cor-primaria: #6a11cb;
+            --cor-secundaria: #2575fc;
+            --cor-destaque: #ff2d75;
+            --cor-texto: #ffffff;
+            --cor-fundo: #0f0c29;
+            --cor-card: rgba(28, 27, 51, 0.8);
+            --cor-sucesso: #00cc66;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--cor-fundo) 0%, #24243e 100%);
+            color: var(--cor-texto);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem;
+        }
+
+        h1 {
+            font-size: 3.2rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, var(--cor-primaria), var(--cor-destaque));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: inline-block;
+            font-weight: 800;
+        }
+
+        .subtitulo {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            margin-bottom: 1rem;
+        }
+
+        .badge {
+            display: inline-block;
+            background: linear-gradient(to right, var(--cor-destaque), var(--cor-primaria));
+            padding: 5px 15px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin: 0 5px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 0, 84, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 0, 84, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 0, 84, 0); }
+        }
+
+        .card {
+            background: var(--cor-card);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        h2 {
+            margin-bottom: 1.5rem;
+            color: var(--cor-secundaria);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.7rem;
+        }
+
+        .upload-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .upload-option {
+            background: linear-gradient(145deg, rgba(45, 45, 85, 0.6), rgba(35, 35, 70, 0.6));
+            border-radius: 18px;
+            padding: 30px 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 280px;
+        }
+
+        .upload-option:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+            border-color: var(--cor-primaria);
+            background: linear-gradient(145deg, rgba(55, 55, 95, 0.7), rgba(45, 45, 80, 0.7));
+        }
+
+        .upload-option i {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            color: var(--cor-primaria);
+            transition: all 0.3s ease;
+        }
+
+        .upload-option:hover i {
+            color: var(--cor-destaque);
+            transform: scale(1.1);
+        }
+
+        .upload-option h3 {
+            font-size: 1.4rem;
+            margin-bottom: 12px;
+            color: var(--cor-texto);
+        }
+
+        .upload-option p {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(to right, var(--cor-primaria), var(--cor-secundaria));
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(106, 17, 203, 0.4);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--cor-primaria);
+            color: var(--cor-texto);
+        }
+
+        .btn-outline:hover {
+            background: linear-gradient(to right, var(--cor-primaria), var(--cor-secundaria));
+        }
+
+        .btn-sucesso {
+            background: linear-gradient(to right, var(--cor-sucesso), #00a055);
+        }
+
+        #file-input {
+            display: none;
+        }
+
+        .preview-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .preview-card {
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 18px;
+            padding: 1.8rem;
+            overflow: hidden;
+        }
+
+        .preview-card h3 {
+            margin-bottom: 1.2rem;
+            color: var(--cor-secundaria);
+            font-size: 1.4rem;
+            text-align: center;
+        }
+
+        .preview-card video {
+            width: 100%;
+            border-radius: 12px;
+            background: #000;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        .video-info {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 0.95rem;
+            opacity: 0.8;
+        }
+
+        .edit-styles {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .style-option {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .style-option:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            border-color: var(--cor-primaria);
+        }
+
+        .style-option.selected {
+            border-color: var(--cor-destaque);
+            background: rgba(106, 17, 203, 0.2);
+        }
+
+        .style-option i {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--cor-secundaria);
+        }
+
+        .style-option h4 {
+            margin-bottom: 10px;
+            color: var(--cor-texto);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .progresso {
+            background: rgba(0, 0, 0, 0.3);
+            height: 12px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 1.5rem 0;
+            position: relative;
+        }
+
+        .barra-progresso {
+            height: 100%;
+            background: linear-gradient(to right, var(--cor-primaria), var(--cor-destaque));
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .progresso-texto {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: white;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+        }
+
+        .ia-thinking {
+            text-align: center;
+            padding: 20px;
+            font-style: italic;
+            opacity: 0.8;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 4rem;
+            opacity: 0.6;
+            font-size: 0.9rem;
+            padding: 2rem 0;
+        }
+
+        @media (max-width: 968px) {
+            .preview-area {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .upload-options, .edit-styles {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .upload-option {
+                min-height: 240px;
+                padding: 20px;
+            }
+        }
+
+        /* Animações */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 3s infinite ease-in-out;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .spin {
+            animation: spin 1.5s linear infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AUTOEDITPRO</h1>
+            <p class="subtitulo">Gerador Automático de Edits com IA</p>
+            <div>
+                <span class="badge">IA Inteligente</span>
+                <span class="badge">Edits Profissionais</span>
+                <span class="badge">Resultado Instantâneo</span>
+            </div>
+        </header>
+
+        <main>
+            <div class="card">
+                <h2><i class="fas fa-cloud-upload-alt"></i> Envie seu Vídeo</h2>
+                
+                <div class="upload-options">
+                    <div class="upload-option" onclick="document.getElementById('file-input').click()">
+                        <i class="fas fa-file-upload pulse"></i>
+                        <h3>Upload Direto</h3>
+                        <p>Selecione um vídeo do seu dispositivo para fazer upload</p>
+                        <button class="btn">
+                            <i class="fas fa-folder-open"></i> Procurar Arquivos
+                        </button>
+                        <input type="file" id="file-input" accept="video/*">
+                    </div>
+                    
+                    <div class="upload-option" id="demo-option">
+                        <i class="fas fa-star pulse"></i>
+                        <h3>Usar Demo</h3>
+                        <p>Experimente com nosso vídeo de demonstração</p>
+                        <button class="btn" id="use-demo">
+                            <i class="fas fa-magic"></i> Usar Demo
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card hidden" id="preview-section">
+                <h2><i class="fas fa-play-circle"></i> Pré-visualização do Vídeo</h2>
+                
+                <div class="preview-area">
+                    <div class="preview-card">
+                        <h3>Vídeo Original</h3>
+                        <video id="video-original" controls></video>
+                        <p id="video-info" class="video-info"></p>
+                    </div>
+                    
+                    <div class="preview-card">
+                        <h3>Edit Gerado</h3>
+                        <video id="video-edit" controls></video>
+                        <p id="edit-info" class="video-info">O edit será gerado aqui</p>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 25px;">
+                    <button class="btn" id="change-video-btn">
+                        <i class="fas fa-exchange-alt"></i> Trocar Vídeo
+                    </button>
+                </div>
+            </div>
+            
+            <div class="card hidden" id="edit-options">
+                <h2><i class="fas fa-sliders-h"></i> Estilo do Edit</h2>
+                <p style="text-align: center; margin-bottom: 20px;">Selecione o estilo que deseja aplicar ao seu vídeo</p>
+                
+                <div class="edit-styles">
+                    <div class="style-option" data-style="rapido">
+                        <i class="fas fa-bolt"></i>
+                        <h4>Cortes Rápidos</h4>
+                        <p>Estilo TikTok/Shorts</p>
+                    </div>
+                    
+                    <div class="style-option" data-style="epico">
+                        <i class="fas fa-crown"></i>
+                        <h4>Épico</h4>
+                        <p>Efeito Matrix</p>
+                    </div>
+                    
+                    <div class="style-option" data-style="transicoes">
+                        <i class="fas fa-sync"></i>
+                        <h4>Transições</h4>
+                        <p>3D Suaves</p>
+                    </div>
+                    
+                    <div class="style-option" data-style="pretoebranco">
+                        <i class="fas fa-moon"></i>
+                        <h4>Preto & Branco</h4>
+                        <p>Cinematográfico</p>
+                    </div>
+                    
+                    <div class="style-option" data-style="neon">
+                        <i class="fas fa-lightbulb"></i>
+                        <h4>Neon</h4>
+                        <p>Efeito Cyberpunk</p>
+                    </div>
+                    
+                    <div class="style-option" data-style="vhs">
+                        <i class="fas fa-film"></i>
+                        <h4>VHS</h4>
+                        <p>Estilo Retrô</p>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn" id="generate-btn">
+                        <i class="fas fa-cogs"></i> Gerar Edit Automaticamente
+                    </button>
+                </div>
+            </div>
+            
+            <div class="card hidden" id="processing-section">
+                <h2><i class="fas fa-cogs"></i> Processando com IA</h2>
+                
+                <div class="progresso">
+                    <div class="barra-progresso" id="barra-progresso"></div>
+                    <div class="progresso-texto" id="progresso-texto">0%</div>
+                </div>
+                
+                <div class="ia-thinking">
+                    <p id="status-text">Inicializando IA de edição...</p>
+                    <p><i class="fas fa-brain"></i> Analisando cenas, aplicando efeitos e sincronizando com a música</p>
+                </div>
+            </div>
+            
+            <div class="card hidden" id="result-section">
+                <h2><i class="fas fa-check-circle"></i> Edit Finalizado!</h2>
+                
+                <div class="preview-area">
+                    <div class="preview-card">
+                        <h3>Seu Edit Pronto</h3>
+                        <video id="final-edit" controls></video>
+                        <p id="final-info" class="video-info"></p>
+                    </div>
+                    
+                    <div class="preview-card">
+                        <h3>Detalhes do Edit</h3>
+                        <div style="padding: 20px;">
+                            <h4 id="edit-style-name">Estilo: Cortes Rápidos</h4>
+                            <p id="edit-details">Foram aplicados 12 cortes sincronizados com a batida da música</p>
+                            
+                            <div style="margin-top: 20px;">
+                                <h4>Estatísticas:</h4>
+                                <ul style="list-style-type: none; padding: 0;">
+                                    <li><i class="fas fa-cut"></i> Cortes aplicados: <span id="stat-cuts">12</span></li>
+                                    <li><i class="fas fa-music"></i> Música sincronizada: <span id="stat-music">Sim</span></li>
+                                    <li><i class="fas fa-bolt"></i> Efeitos aplicados: <span id="stat-effects">5</span></li>
+                                    <li><i class="fas fa-clock"></i> Duração final: <span id="stat-duration">0:59</span></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn" id="download-btn">
+                        <i class="fas fa-download"></i> Baixar Edit
+                    </button>
+                    <button class="btn btn-outline" id="new-edit-btn">
+                        <i class="fas fa-plus"></i> Criar Novo Edit
+                    </button>
+                    <button class="btn btn-sucesso" id="share-btn">
+                        <i class="fas fa-share"></i> Compartilhar
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>AutoEditPro © 2023 - Gerando edits profissionais automaticamente</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elementos da DOM
+            const fileInput = document.getElementById('file-input');
+            const useDemoBtn = document.getElementById('use-demo');
+            const videoOriginal = document.getElementById('video-original');
+            const videoEdit = document.getElementById('video-edit');
+            const finalEdit = document.getElementById('final-edit');
+            const videoInfo = document.getElementById('video-info');
+            const previewSection = document.getElementById('preview-section');
+            const editOptions = document.getElementById('edit-options');
+            const processingSection = document.getElementById('processing-section');
+            const resultSection = document.getElementById('result-section');
+            const generateBtn = document.getElementById('generate-btn');
+            const changeVideoBtn = document.getElementById('change-video-btn');
+            const downloadBtn = document.getElementById('download-btn');
+            const newEditBtn = document.getElementById('new-edit-btn');
+            const shareBtn = document.getElementById('share-btn');
+            const barraProgresso = document.getElementById('barra-progresso');
+            const progressoTexto = document.getElementById('progresso-texto');
+            const statusText = document.getElementById('status-text');
+            
+            const styleOptions = document.querySelectorAll('.style-option');
+            
+            // Variáveis de estado
+            let currentVideoFile = null;
+            let selectedStyle = null;
+            
+            // Event Listeners
+            fileInput.addEventListener('change', function() {
+                if (this.files.length > 0) {
+                    handleVideoFile(this.files[0]);
+                }
+            });
+            
+            useDemoBtn.addEventListener('click', function() {
+                // Usar um vídeo de demonstração (poderia ser um URL para um vídeo de exemplo)
+                alert('Usando vídeo de demonstração. Em uma implementação real, carregaríamos um vídeo de exemplo.');
+                simulateDemoVideo();
+            })
